@@ -1,11 +1,15 @@
-import { QueryProvider } from './app/providers/QueryProvider';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { QueryProvider } from './app/providers/QueryProvider';
+import { ThemeProvider } from './app/providers/theme/ThemeProvider';
+import { BoardPage } from './pages/board/BoardPage';
 
 export function App() {
   return (
-    <QueryProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
-      <main>Eisenhower + Pomodoro App</main>
-    </QueryProvider>
+    <ThemeProvider>
+      <QueryProvider>
+        <BoardPage />
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryProvider>
+    </ThemeProvider>
   );
 }
