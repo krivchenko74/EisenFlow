@@ -21,21 +21,10 @@ const InputRow = styled.div`
   }
 `;
 
-const EnterHint = styled.span`
-  position: absolute;
-  right: 11px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: ${({ theme }) => theme.colors.muted};
-  font-size: 12px;
-  pointer-events: none;
-`;
-
 const Preview = styled.div`
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-wrap: wrap;
   min-height: 22px;
 `;
@@ -73,7 +62,7 @@ export function QuickAddTask({
         <Modal.Header>
           <Modal.Title style={{ fontSize: 20, fontWeight: 600 }}>Новая задача</Modal.Title>
 
-          <Modal.Description id='quick-add-description' style={{ color: 'inherit' }}>
+          <Modal.Description id='quick-add-description'>
             Добавьте задачу и при необходимости укажите приоритет, теги и срок.
           </Modal.Description>
         </Modal.Header>
@@ -87,9 +76,8 @@ export function QuickAddTask({
               placeholder='Название, !1, #тег, @сегодня 14:30'
               aria-label='Новая задача'
             />
-            <EnterHint>
-              Enter <KeyHint>↵</KeyHint>
-            </EnterHint>
+
+            <KeyHint>↵</KeyHint>
           </InputRow>
 
           <Preview>

@@ -4,11 +4,11 @@ import type { FocusTimer } from './model/timerStore';
 import { Button } from '../../shared/ui/primitives';
 
 const IslandGroup = styled.div<{ $visible: boolean }>`
-  --island-width: min(220px, max(150px, calc(100vw - 120px)));
+  --island-width: min(160px, max(80px, calc(100vw - 120px)));
   position: fixed;
   z-index: 40;
   left: calc(50% - var(--island-width) / 2);
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(12px, calc(env(safe-area-inset-bottom) + 32px));
   width: var(--island-width);
   height: 100px;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
@@ -34,33 +34,27 @@ const Island = styled.div`
   border-radius: 999px;
   color: ${({ theme }) => theme.colors.text};
   background: ${({ theme }) => theme.colors.surface};
-  box-shadow: 0 8px 30px #00000020;
-  outline: none;
+  overflow: hidden;
 `;
 
-const Progress = styled.svg`
+const Fill = styled.div<{ $remaining: number }>`
   position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  overflow: visible;
+  inset: 0;
+  background: ${({ theme }) => theme.colors.surfaceMuted};
+  transform-origin: left center;
+  transform: scaleX(${({ $remaining }) => $remaining});
+  transition: transform 500ms linear;
+  opacity: 0.8;
   pointer-events: none;
-  path {
-    fill: none;
-    stroke: ${({ theme }) => theme.colors.primary};
-    stroke-width: 2;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 500ms linear;
-  }
 `;
 
 const Readout = styled.div`
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 4px;
   font-variant-numeric: tabular-nums;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 650;
   svg {
     color: ${({ theme }) => theme.colors.muted};
@@ -138,14 +132,7 @@ export function PomodoroTimerWidget({
   return (
     <IslandGroup $visible={active} aria-hidden={!active}>
       <Island tabIndex={0} aria-label={`Таймер ${minutes}:${seconds}`}>
-        <Progress viewBox='0 0 220 58' preserveAspectRatio='none' aria-hidden='true'>
-          <path
-            d='M 110 57 H 30 A 28 28 0 0 1 2 29 V 29 A 28 28 0 0 1 30 1 H 190 A 28 28 0 0 1 218 29 V 29 A 28 28 0 0 1 190 57 H 110'
-            pathLength='100'
-            strokeDasharray='100'
-            strokeDashoffset={100 * progress}
-          />
-        </Progress>
+        <Fill $remaining={1 - progress} aria-hidden='true' />
 
         <Readout>
           <Timer size={18} />

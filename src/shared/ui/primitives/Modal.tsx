@@ -25,6 +25,15 @@ const Panel = styled(Dialog.Content)<{ $nested?: boolean }>`
   box-shadow: ${({ theme }) => theme.colors.shadow};
 `;
 
+const Title = styled(Dialog.Title)`
+  margin: 8px 0 0 0;
+`;
+
+const Description = styled(Dialog.Description)`
+  margin: 8px 0 0;
+  color: ${({ theme }) => theme.colors.muted};
+`;
+
 export const Modal = Object.assign(
   ({ children, ...props }: Dialog.DialogProps) => <Dialog.Root {...props}>{children}</Dialog.Root>,
   {
@@ -42,8 +51,8 @@ export const Modal = Object.assign(
         </Panel>
       </Dialog.Portal>
     ),
-    Title: Dialog.Title,
-    Description: Dialog.Description,
+    Title,
+    Description,
     Close: Dialog.Close,
     Header: ({ children }: { children: ReactNode }) => (
       <div style={{ marginBottom: 20 }}>{children}</div>

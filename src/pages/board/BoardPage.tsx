@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import * as Popover from '@radix-ui/react-popover';
-import { Ellipsis, Leaf, Plus, Settings, Play, Trash2 } from 'lucide-react';
+import { useTimerStore } from '../../features/pomodoro-timer/model/timerStore';
+import { Ellipsis, Plus, Settings, Play, Trash2 } from 'lucide-react';
 import { useThemeMode } from '../../app/providers/theme/useThemeMode';
 import {
   Button,
@@ -294,14 +295,18 @@ export function BoardPage() {
   const updateTask = useUpdateTask();
   const pomodoro = usePomodoroTimer();
 
-  const [work, setWork] = useState(25);
-  const [rest, setRest] = useState(5);
+  const work = useTimerStore((state) => state.workMinutes);
+  const rest = useTimerStore((state) => state.breakMinutes);
+  const setWork = useTimerStore((state) => state.setWorkMinutes);
+  const setRest = useTimerStore((state) => state.setBreakMinutes);
+
   const [showCompleted, setShowCompleted] = useState(
     () => localStorage.getItem('showCompleted') !== 'false',
   );
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createQuadrant, setCreateQuadrant] = useState<Quadrant | undefined>();
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -324,6 +329,7 @@ export function BoardPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
   useEffect(() => {
     localStorage.setItem('showCompleted', String(showCompleted));
   }, [showCompleted]);

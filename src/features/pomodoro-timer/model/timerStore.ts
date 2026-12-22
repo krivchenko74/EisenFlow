@@ -23,7 +23,11 @@ type PendingSession = {
 export type TimerState = {
   timer: FocusTimer | null;
   pendingSession: PendingSession;
-  start: (task: Task, work: number, rest: number) => void;
+  workMinutes: number;
+  breakMinutes: number;
+  setWorkMinutes: (minutes: number) => void;
+  setBreakMinutes: (minutes: number) => void;
+  start: (task: Task, work?: number, rest?: number) => void;
   pauseOrResume: () => void;
   reset: () => void;
   stop: () => void;
@@ -57,21 +61,32 @@ export const useTimerStore = create<TimerState>()(
       timer: null,
       pendingSession: null,
 
+      workMinutes: 25,
+      breakMinutes: 5,
+
+      setWorkMinutes: (workMinutes) => set({ workMinutes }),
+      setBreakMinutes: (breakMinutes) => set({ breakMinutes }),
+
       start: (task, work, rest) =>
-        set((state) => ({
-          pendingSession: createPendingSession(state.timer) ?? state.pendingSession,
-          timer: {
-            taskId: task.id,
-            title: task.title,
-            phase: 'work',
-            remainingSeconds: work * 60,
-            elapsedSeconds: 0,
-            running: true,
-            endsAt: Date.now() + work * 60_000,
-            workMinutes: work,
-            breakMinutes: rest,
-          },
-        })),
+        set((state) => {
+          const resolvedWork = work ?? state.workMinutes;
+          const resolvedRest = rest ?? state.breakMinutes;
+
+          return {
+            pendingSession: createPendingSession(state.timer) ?? state.pendingSession,
+            timer: {
+              taskId: task.id,
+              title: task.title,
+              phase: 'work',
+              remainingSeconds: resolvedWork * 60,
+              elapsedSeconds: 0,
+              running: true,
+              endsAt: Date.now() + resolvedWork * 60_000,
+              workMinutes: resolvedWork,
+              breakMinutes: resolvedRest,
+            },
+          };
+        }),
 
       pauseOrResume: () =>
         set((state) => {
@@ -169,6 +184,8 @@ export const useTimerStore = create<TimerState>()(
       partialize: (state) => ({
         timer: state.timer,
         pendingSession: state.pendingSession,
+        workMinutes: state.workMinutes,
+        breakMinutes: state.breakMinutes,
       }),
     },
   ),
