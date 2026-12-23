@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { Pause, Play, RotateCcw, Square, Timer } from 'lucide-react';
+import { Coffee, Pause, Play, RotateCcw, Square, Timer } from 'lucide-react';
 import type { FocusTimer } from './model/timerStore';
 import { Button } from '../../shared/ui/primitives';
 
@@ -120,11 +120,13 @@ export function PomodoroTimerWidget({
   const active = timer !== null;
   const secondsLeft =
     timer?.running && timer.endsAt
-      ? Math.max(0, Math.ceil((timer.endsAt - now) / 1000))
+      ? Math.min(timer.remainingSeconds, Math.max(0, Math.ceil((timer.endsAt - now) / 1000)))
       : (timer?.remainingSeconds ?? 0);
-  const totalSeconds = timer
-    ? (timer.phase === 'work' ? timer.workMinutes : timer.breakMinutes) * 60
-    : 1;
+
+  const isWork = timer?.phase === 'work';
+
+  const totalSeconds = timer ? (isWork ? timer.workMinutes : timer.breakMinutes) * 60 : 1;
+
   const progress = Math.min(1, Math.max(0, 1 - secondsLeft / totalSeconds));
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const seconds = String(secondsLeft % 60).padStart(2, '0');
@@ -135,7 +137,7 @@ export function PomodoroTimerWidget({
         <Fill $remaining={1 - progress} aria-hidden='true' />
 
         <Readout>
-          <Timer size={18} />
+          {isWork ? <Timer size={18} /> : <Coffee size={18} />}
 
           <span>
             {minutes}:{seconds}
