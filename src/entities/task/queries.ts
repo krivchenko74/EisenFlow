@@ -10,6 +10,7 @@ export function useTasks() {
 
 export function useCreateTask() {
   const client = useQueryClient();
+
   return useMutation({
     mutationFn: (task: NewTask) =>
       createTask({

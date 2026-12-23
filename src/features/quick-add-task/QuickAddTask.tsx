@@ -11,11 +11,21 @@ const Form = styled.form`
   gap: 12px;
 `;
 
+const HintWrapper = styled.div`
+  position: absolute;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+`;
+
 const InputRow = styled.div`
   position: relative;
   display: flex;
   align-items: center;
+
   ${Input} {
+    width: 100%;
     border-radius: 1000px;
     padding: 12px 72px 12px 16px;
   }
@@ -40,22 +50,29 @@ export function QuickAddTask({
 }) {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+
   const create = useCreateTask();
+
   const parsedBase = parseTaskInput(value);
   const parsed = defaultQuadrant ? { ...parsedBase, quadrant: defaultQuadrant } : parsedBase;
+
   useEffect(() => {
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!parsed.title) return;
+
     await create.mutateAsync(parsedToTask(parsed));
     setValue('');
     onOpenChange(false);
   }
+
   const dateLabel = parsed.dueDate
     ? `${new Date(parsed.dueDate).toLocaleDateString('ru-RU')}${new Date(parsed.dueDate).getHours() !== 23 || new Date(parsed.dueDate).getMinutes() !== 59 ? ` ${new Date(parsed.dueDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : ''}`
     : null;
+
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <Modal.Content aria-describedby='quick-add-description'>
@@ -77,7 +94,9 @@ export function QuickAddTask({
               aria-label='Новая задача'
             />
 
-            <KeyHint>↵</KeyHint>
+            <HintWrapper>
+              <KeyHint>↵</KeyHint>
+            </HintWrapper>
           </InputRow>
 
           <Preview>

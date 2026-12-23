@@ -1,11 +1,15 @@
 import type { NewTask, Quadrant } from '../../app/providers/theme/entities/task/model';
 
-const priorities: Record<string, Quadrant> = {
+const PRIORITIES: Record<string, Quadrant> = {
   '1': 'do',
   '2': 'schedule',
   '3': 'delegate',
   '4': 'eliminate',
 };
+
+const TAG_REGEX = /#([\p{L}\p{N}_-]+)/gu;
+const PRIORITY_REGEX = /!([1-4])\b/g;
+const DATE_REGEX = /@(сегодня|завтра|\d{1,2}\.\d{1,2})(?:\s+(\d{1,2}:\d{2}))?/giu;
 
 export type ParsedTask = {
   title: string;
@@ -14,50 +18,55 @@ export type ParsedTask = {
   dueDate: number | null;
 };
 
+function parseDueDate(rawDate: string, rawTime?: string): number {
+  const now = new Date();
+  let day = now.getDate();
+  let month = now.getMonth();
+
+  const normalized = rawDate.toLowerCase();
+  if (normalized === 'завтра') {
+    day += 1;
+  } else if (normalized !== 'сегодня') {
+    const [d, m] = rawDate.split('.').map(Number);
+
+    if (d !== undefined && m !== undefined) {
+      day = d;
+      month = m - 1;
+    }
+  }
+
+  let hours = 23;
+  let minutes = 59;
+
+  if (rawTime) {
+    const [h, m] = rawTime.split(':').map(Number);
+    if (h !== undefined && m !== undefined) {
+      hours = h;
+      minutes = m;
+    }
+  }
+
+  return new Date(now.getFullYear(), month, day, hours, minutes).getTime();
+}
+
 export function parseTaskInput(input: string): ParsedTask {
-  let rest = input.trim();
-  let quadrant: Quadrant = 'schedule';
+  const priorityMatches = [...input.matchAll(PRIORITY_REGEX)];
+  const lastPriority = priorityMatches.at(-1)?.[1];
+  const quadrant: Quadrant = lastPriority ? PRIORITIES[lastPriority] : 'schedule';
 
-  rest = rest
-    .replace(/!([1-4])\b/g, (_, n: string) => {
-      quadrant = priorities[n];
-      return '';
-    })
-    .replace(/!\?/g, '');
+  const tags = [...new Set([...input.matchAll(TAG_REGEX)].map((m) => m[1]))];
 
-  const tags = [...rest.matchAll(/#([\p{L}\p{N}_-]+)/gu)].map((match) => match[1]);
+  const dateMatch = [...input.matchAll(DATE_REGEX)].at(-1);
+  const dueDate = dateMatch ? parseDueDate(dateMatch[1], dateMatch[2]) : null;
 
-  rest = rest.replace(/#[\p{L}\p{N}_-]+/gu, ' ');
-  let dueDate: number | null = null;
+  const title = input
+    .replace(PRIORITY_REGEX, '')
+    .replace(TAG_REGEX, '')
+    .replace(DATE_REGEX, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-  rest = rest.replace(
-    /@(сегодня|завтра|\d{1,2}\.\d{1,2})(?:\s+(\d{1,2}:\d{2}))?/giu,
-    (_, raw: string, time?: string) => {
-      const now = new Date();
-
-      let day = now.getDate();
-      let month = now.getMonth();
-
-      if (raw.toLowerCase() === 'завтра') day += 1;
-      else if (!['сегодня', 'завтра'].includes(raw.toLowerCase())) {
-        const parts = raw.split('.').map(Number);
-        day = parts[0];
-        month = parts[1] - 1;
-      }
-
-      const [hours, minutes] = time ? time.split(':').map(Number) : [23, 59];
-      dueDate = new Date(now.getFullYear(), month, day, hours, minutes).getTime();
-
-      return '';
-    },
-  );
-
-  return {
-    title: rest.replace(/\s+/g, ' ').trim(),
-    tags: [...new Set(tags)],
-    quadrant,
-    dueDate,
-  };
+  return { title, tags, quadrant, dueDate };
 }
 
 export function parsedToTask(parsed: ParsedTask, order = 0): NewTask {

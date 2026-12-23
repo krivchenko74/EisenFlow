@@ -189,7 +189,7 @@ const TaskCount = styled.span`
 `;
 
 const MoreTasks = styled(Button)`
-  width: 100%;
+  width: fit-content;
   justify-content: flex-start;
   margin-top: auto;
   color: ${({ theme }) => theme.colors.muted};
