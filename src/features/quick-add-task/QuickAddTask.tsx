@@ -4,7 +4,7 @@ import { useCreateTask } from '../../entities/task/queries';
 import { Badge, Button, DateBadge, Input, Modal, TagBadge } from '../../shared/ui/primitives';
 import { KeyHint } from '../../shared/ui/primitives/KeyHint';
 import { parseTaskInput, parsedToTask } from './parseTaskInput';
-import type { Quadrant } from '../../app/providers/theme/entities/task/model';
+import type { Quadrant } from '../../entities/task/model';
 
 const Form = styled.form`
   display: grid;

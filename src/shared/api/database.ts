@@ -1,5 +1,5 @@
 import { openDB } from 'idb';
-import type { Task } from '../../app/providers/theme/entities/task/model';
+import type { Task } from '../../entities/task/model';
 
 export const database = openDB('eisenhower-pomodoro-db', 1, {
   upgrade(db) {

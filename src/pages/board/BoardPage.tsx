@@ -16,9 +16,9 @@ import {
   Switch,
 } from '../../shared/ui/primitives/index';
 import { useDeleteTask, useTasks, useUpdateTask } from '../../entities/task/queries';
-import type { Quadrant } from '../../app/providers/theme/entities/task/model';
+import type { Quadrant } from '../../entities/task/model';
 import { QuickAddTask } from '../../features/quick-add-task/QuickAddTask';
-import type { Task } from '../../app/providers/theme/entities/task/model';
+import type { Task } from '../../entities/task/model';
 import { usePomodoroTimer } from '../../features/pomodoro-timer/usePomodoroTimer';
 import { PomodoroTimerWidget } from '../../features/pomodoro-timer/PomodoroTimerWidget';
 

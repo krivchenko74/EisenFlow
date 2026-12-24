@@ -1,4 +1,4 @@
-import type { NewTask, Quadrant } from '../../app/providers/theme/entities/task/model';
+import type { NewTask, Quadrant } from '../../entities/task/model';
 
 const PRIORITIES: Record<string, Quadrant> = {
   '1': 'do',

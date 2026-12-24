@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCreateSession } from '../../entities/session/queries';
-import type { Task } from '../../app/providers/theme/entities/task/model';
+import type { Task } from '../../entities/task/model';
 import { useTimerStore } from './model/timerStore';
 
 export function usePomodoroTimer() {
@@ -24,8 +24,7 @@ export function usePomodoroTimer() {
       const timestamp = Date.now();
       setNow(timestamp);
 
-      const current = useTimerStore.getState().timer;
-      if (current?.running && current.endsAt !== null && timestamp >= current.endsAt) {
+      if (timer?.running && timer.endsAt !== null && timestamp >= timer.endsAt) {
         tick();
       }
     }, 1000);
@@ -37,6 +36,7 @@ export function usePomodoroTimer() {
     if (!pending || processingNonce.current === pending.nonce) return;
 
     processingNonce.current = pending.nonce;
+
     createSession(
       { taskId: pending.taskId, durationMinutes: pending.durationMinutes },
       {
@@ -61,12 +61,11 @@ export function usePomodoroTimer() {
 
   const stopIfTaskCompleted = useCallback(
     (taskId: string) => {
-      const current = useTimerStore.getState().timer;
-      if (current?.phase === 'work' && current.taskId === taskId) {
+      if (timer?.phase === 'work' && timer.taskId === taskId) {
         stop();
       }
     },
-    [stop],
+    [stop, timer],
   );
 
   const handlePauseOrResume = useCallback(() => {
